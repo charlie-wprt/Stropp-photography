@@ -1,0 +1,45 @@
+@import "tailwindcss";
+
+:root {
+  /* Editorial heritage palette */
+  --color-cream: #f7f2e7;
+  --color-cream-dim: #eee6d3;
+  --color-navy: #1c2b45;
+  --color-navy-soft: #33425c;
+  --color-khaki: #a08e68;
+  --color-khaki-deep: #8a7952;
+  --color-ink: #23241f;
+  --color-line: rgba(28, 43, 69, 0.16);
+}
+
+@theme inline {
+  --color-cream: var(--color-cream);
+  --color-cream-dim: var(--color-cream-dim);
+  --color-navy: var(--color-navy);
+  --color-navy-soft: var(--color-navy-soft);
+  --color-khaki: var(--color-khaki);
+  --color-khaki-deep: var(--color-khaki-deep);
+  --color-ink: var(--color-ink);
+  --color-line: var(--color-line);
+  --font-serif: var(--font-fraunces);
+  --font-sans: var(--font-inter);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-khaki);
+  color: var(--color-cream);
+}
+
+.hairline {
+  border-color: var(--color-line);
+}
