@@ -1,58 +1,94 @@
-import Link from "next/link";
-import { getAllPhotos } from "@/lib/photos.server";
+import { getCuratedWork } from "@/lib/photos.server";
 import { siteConfig } from "@/lib/site-config";
-import FeaturedStrip from "@/components/FeaturedStrip";
+import { LightboxProvider } from "@/components/Lightbox";
+import Plate from "@/components/Plate";
+import Sequence from "@/components/Sequence";
 
-// Re-reads the image folders on every request so newly dropped-in photos
-// show up on a plain browser refresh, with no rebuild step.
-export const dynamic = "force-dynamic";
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+const pad = (n: number) => String(n).padStart(2, "0");
 
-export default async function HomePage() {
-  const { film, digital } = await getAllPhotos();
-  const featured = [...film, ...digital]
-    .sort((a, b) => b.mtimeMs - a.mtimeMs)
-    .slice(0, 10);
+export default async function WorkPage() {
+  const { opening, series } = await getCuratedWork();
+
+  const contents = series.map((s, i) => ({
+    slug: s.slug,
+    title: s.title,
+    numeral: ROMAN[i],
+    start: s.start,
+    end: s.end,
+  }));
+
+  const allPhotos = [
+    opening,
+    ...series.flatMap((s) =>
+      s.rows.flatMap((r) =>
+        r.kind === "pair" || r.kind === "grid" ? r.photos : [r.photo]
+      )
+    ),
+  ];
 
   return (
-    <div>
-      <section className="mx-auto max-w-5xl px-5 pt-16 pb-10 sm:px-8 sm:pt-24">
-        <p className="mb-4 text-xs uppercase tracking-[0.2em] text-khaki-deep">
-          {siteConfig.instagramHandle}
-        </p>
-        <h1 className="max-w-2xl font-serif text-4xl leading-[1.1] text-navy sm:text-6xl">
-          {siteConfig.businessName}
-        </h1>
-        <p className="mt-5 max-w-md text-base text-navy-soft/90 sm:text-lg">
-          {siteConfig.tagline}
-        </p>
-        <div className="mt-8 flex gap-6 text-sm uppercase tracking-[0.14em]">
-          <Link href="/work" className="border-b border-navy text-navy pb-1">
-            View the work
-          </Link>
-          <Link
-            href="/contact"
-            className="border-b border-transparent text-navy-soft/70 pb-1 hover:border-khaki hover:text-navy"
-          >
-            Get in touch
-          </Link>
+    <LightboxProvider photos={allPhotos}>
+      <section className="gutter spread min-h-svh pt-20 sm:pt-24">
+        <div className="col-span-12 flex flex-col justify-between gap-12 md:col-span-5 md:min-h-[84svh]">
+          <h1 className="max-w-[16ch] font-serif text-[clamp(34px,4.4vw,64px)] leading-[1.02] tracking-[-0.01em]">
+            {siteConfig.tagline}
+          </h1>
+
+          <nav aria-label="Contents" className="hidden md:block">
+            <p className="label mb-3 text-muted">Contents</p>
+            <ol className="rule border-t">
+              {contents.map((c) => (
+                <li key={c.slug} className="rule border-b">
+                  <a
+                    href={`#${c.slug}`}
+                    className="group grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 py-2"
+                  >
+                    <span className="label text-muted">{c.numeral}</span>
+                    <span className="font-serif text-[22px] leading-none group-hover:italic">
+                      {c.title}
+                    </span>
+                    <span className="label text-muted tabular-nums">
+                      {pad(c.start)}–{pad(c.end)}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
         </div>
+
+        <Plate
+          photo={opening}
+          number={1}
+          sizes="(max-width: 768px) 100vw, 50vw"
+          maxVh={84}
+          preload
+          className="col-span-12 justify-self-end md:col-span-6 md:col-start-7"
+        />
+
+        <nav aria-label="Contents" className="col-span-12 mt-6 md:hidden">
+          <p className="label mb-3 text-muted">Contents</p>
+          <ol className="rule border-t">
+            {contents.map((c) => (
+              <li key={c.slug} className="rule border-b">
+                <a
+                  href={`#${c.slug}`}
+                  className="grid grid-cols-[2.5rem_1fr_auto] items-baseline gap-3 py-2.5"
+                >
+                  <span className="label text-muted">{c.numeral}</span>
+                  <span className="font-serif text-[22px] leading-none">{c.title}</span>
+                  <span className="label text-muted tabular-nums">
+                    {pad(c.start)}–{pad(c.end)}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </nav>
       </section>
 
-      <section className="py-6">
-        <FeaturedStrip photos={featured} />
-      </section>
-
-      <section className="mx-auto max-w-5xl px-5 py-16 sm:px-8">
-        <div className="border-t hairline pt-10">
-          <p className="max-w-xl text-navy-soft/90">{siteConfig.bio[0]}</p>
-          <Link
-            href="/about"
-            className="mt-4 inline-block text-sm uppercase tracking-[0.14em] text-navy border-b border-khaki pb-1"
-          >
-            More about me
-          </Link>
-        </div>
-      </section>
-    </div>
+      <Sequence series={series} />
+    </LightboxProvider>
   );
 }

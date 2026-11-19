@@ -1,25 +1,30 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/site-config";
-import SiteNav from "@/components/SiteNav";
+import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
-const fraunces = Fraunces({
+const serif = Instrument_Serif({
   subsets: ["latin"],
-  variable: "--font-fraunces",
-  axes: ["opsz", "SOFT", "WONK"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument-serif",
   display: "swap",
 });
 
-const inter = Inter({
+const mono = IBM_Plex_Mono({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400", "500"],
+  variable: "--font-plex-mono",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: siteConfig.businessName,
+  title: {
+    default: siteConfig.businessName,
+    template: `%s — ${siteConfig.businessName}`,
+  },
   description: siteConfig.tagline,
 };
 
@@ -29,11 +34,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="h-full">
+    <html lang="en">
       <body
-        className={`${fraunces.variable} ${inter.variable} min-h-full flex flex-col antialiased`}
+        id="top"
+        className={`${serif.variable} ${mono.variable} flex min-h-svh flex-col`}
       >
-        <SiteNav />
+        <SiteHeader />
         <main className="flex-1">{children}</main>
         <SiteFooter />
       </body>

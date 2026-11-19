@@ -1,28 +1,25 @@
 @import "tailwindcss";
 
+/*
+ * Art-directed, photo-book palette: warm paper, near-black ink, one muted
+ * grey for secondary text and a hairline rule. Photos supply all the color.
+ */
 :root {
-  /* Editorial heritage palette */
-  --color-cream: #f7f2e7;
-  --color-cream-dim: #eee6d3;
-  --color-navy: #1c2b45;
-  --color-navy-soft: #33425c;
-  --color-khaki: #a08e68;
-  --color-khaki-deep: #8a7952;
-  --color-ink: #23241f;
-  --color-line: rgba(28, 43, 69, 0.16);
+  --paper: #f2f0eb;
+  --ink: #151513;
+  --muted: #7d7a72;
+  --rule: rgba(21, 21, 19, 0.14);
+  --gutter: clamp(16px, 3.2vw, 48px);
+  --row-gap: clamp(72px, 13vw, 200px);
 }
 
 @theme inline {
-  --color-cream: var(--color-cream);
-  --color-cream-dim: var(--color-cream-dim);
-  --color-navy: var(--color-navy);
-  --color-navy-soft: var(--color-navy-soft);
-  --color-khaki: var(--color-khaki);
-  --color-khaki-deep: var(--color-khaki-deep);
-  --color-ink: var(--color-ink);
-  --color-line: var(--color-line);
-  --font-serif: var(--font-fraunces);
-  --font-sans: var(--font-inter);
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --font-serif: var(--font-instrument-serif);
+  --font-mono: var(--font-plex-mono);
 }
 
 html {
@@ -30,16 +27,47 @@ html {
 }
 
 body {
-  background: var(--color-cream);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-serif);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 ::selection {
-  background: var(--color-khaki);
-  color: var(--color-cream);
+  background: var(--ink);
+  color: var(--paper);
 }
 
-.hairline {
-  border-color: var(--color-line);
+/* Small mono label used for nav, captions, indices and meta lines. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.gutter {
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+}
+
+/* 12-column page grid that every spread snaps to. */
+.spread {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  row-gap: 40px;
+  align-items: start;
+}
+
+.rule {
+  border-color: var(--rule);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

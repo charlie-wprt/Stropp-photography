@@ -1,7 +1,9 @@
-# Charles Stropp Photography
+# Stropp Photography
 
-Editorial-style portfolio site: Home / Work / About / Contact. Built with
-Next.js (App Router) + Tailwind CSS v4.
+An art-directed portfolio: the Work page is a sequenced edit, like a photo
+book, with series of numbered plates set at deliberate sizes and positions.
+Index is a contact sheet of everything; Info is the bio and contact details.
+Built with Next.js (App Router) and Tailwind CSS v4.
 
 ## Running it locally
 
@@ -12,45 +14,31 @@ npm run dev
 
 Open http://localhost:3000.
 
-## Adding photos (no code changes needed)
+## Adding photos
 
-- Film scans go in `public/images/film/`
-- Digital exports go in `public/images/digital/`
+1. Copy them into the site, web-sized and with metadata (GPS, camera serial)
+   stripped:
 
-Drop in `.jpg`, `.jpeg`, `.png`, `.webp`, or `.avif` files, then refresh the
-Home or Work page in your browser. The Work page reads both folders fresh on
-every request (newest files first), so there's no rebuild or manifest to
-regenerate — just drag files in and reload.
-
-## Instagram grid on the Contact page (v1)
-
-The Contact page embeds your live Instagram grid via a free widget
-(SnapWidget):
-
-1. Go to https://snapwidget.com/embed-instagram-widget and connect
-   `@charliestropp`.
-2. Pick a grid layout, copy the generated `<iframe>`'s `src` URL.
-3. Copy `.env.local.example` to `.env.local` and set:
+   ```bash
+   node scripts/add-photos.mjs <series-slug> "/path/to/photo1.jpg" "/path/to/folder"
    ```
-   NEXT_PUBLIC_SNAPWIDGET_URL=<the src url>
-   ```
-4. Restart `npm run dev`.
 
-Until that's set, the Contact page shows a styled placeholder with a link to
-your Instagram profile instead of a broken embed.
+   Files land in `public/photos/<series-slug>/`. Add `--rotate=90` (or 180 or
+   270) for film scans that come in sideways.
 
-**v2 (not built yet, by design):** replacing the SnapWidget iframe with a
-Zapier-driven sync (Instagram Business account → Zap → own data store → our
-own styled grid) is planned but out of scope for this version. See the
-comment in `components/InstagramEmbed.tsx`.
+2. They show up on the **Index** page right away.
+
+3. To put a photo into the **Work** sequence, add it to `lib/curation.ts`.
+   That file is the whole edit: the series, their order, titles and notes,
+   and for each row its layout (`full`, `single`, `pair`, `grid`), placement
+   and caption. Each photo needs an `alt` description too.
 
 ## Editing site text
 
-Business name, tagline, bio copy, Instagram handle, and contact email all
-live in `lib/site-config.ts`.
+Name, tagline, bio, contact email, Instagram and "available for" live in
+`lib/site-config.ts`. Series titles, notes and captions live in
+`lib/curation.ts`.
 
 ## Deploying
 
-Any Next.js host works (Vercel, Netlify, etc.). Remember to set
-`NEXT_PUBLIC_SNAPWIDGET_URL` in the host's environment variables too — it
-won't carry over from your local `.env.local`.
+Any Next.js host works (Vercel, Netlify, etc.).

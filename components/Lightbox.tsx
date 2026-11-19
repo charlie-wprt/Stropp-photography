@@ -1,112 +1,144 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useCallback } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import type { Photo } from "@/lib/photos.server";
 
-type LightboxProps = {
-  photos: Photo[];
-  index: number;
-  onClose: () => void;
-  onNavigate: (index: number) => void;
-};
+type LightboxContextValue = { open: (file: string) => void };
 
-export default function Lightbox({
+const LightboxContext = createContext<LightboxContextValue>({ open: () => {} });
+
+export function useLightbox() {
+  return useContext(LightboxContext);
+}
+
+/**
+ * Holds the ordered list of photos on the page and opens any of them in a
+ * full-screen viewer. Click the left/right half (or use arrow keys) to step
+ * through; Esc or "Close" to leave.
+ */
+export function LightboxProvider({
+  photos,
+  children,
+}: {
+  photos: Photo[];
+  children: React.ReactNode;
+}) {
+  const [index, setIndex] = useState<number | null>(null);
+
+  const open = useCallback(
+    (file: string) => {
+      const i = photos.findIndex((p) => p.file === file);
+      if (i !== -1) setIndex(i);
+    },
+    [photos]
+  );
+
+  const value = useMemo(() => ({ open }), [open]);
+
+  return (
+    <LightboxContext.Provider value={value}>
+      {children}
+      {index !== null && (
+        <Viewer
+          photos={photos}
+          index={index}
+          onNavigate={setIndex}
+          onClose={() => setIndex(null)}
+        />
+      )}
+    </LightboxContext.Provider>
+  );
+}
+
+function Viewer({
   photos,
   index,
-  onClose,
   onNavigate,
-}: LightboxProps) {
+  onClose,
+}: {
+  photos: Photo[];
+  index: number;
+  onNavigate: (i: number) => void;
+  onClose: () => void;
+}) {
   const photo = photos[index];
-
-  const goNext = useCallback(() => {
-    onNavigate((index + 1) % photos.length);
-  }, [index, photos.length, onNavigate]);
-
-  const goPrev = useCallback(() => {
-    onNavigate((index - 1 + photos.length) % photos.length);
-  }, [index, photos.length, onNavigate]);
+  const next = useCallback(
+    () => onNavigate((index + 1) % photos.length),
+    [index, photos.length, onNavigate]
+  );
+  const prev = useCallback(
+    () => onNavigate((index - 1 + photos.length) % photos.length),
+    [index, photos.length, onNavigate]
+  );
 
   useEffect(() => {
-    function handleKey(e: KeyboardEvent) {
+    function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") goNext();
-      if (e.key === "ArrowLeft") goPrev();
+      if (e.key === "ArrowRight") next();
+      if (e.key === "ArrowLeft") prev();
     }
-    window.addEventListener("keydown", handleKey);
+    window.addEventListener("keydown", onKey);
+    const overflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {
-      window.removeEventListener("keydown", handleKey);
-      document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = overflow;
     };
-  }, [goNext, goPrev, onClose]);
+  }, [next, prev, onClose]);
 
   if (!photo) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex flex-col bg-navy/95 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
-      onClick={onClose}
+      aria-label={photo.caption ?? photo.alt}
+      className="gutter fixed inset-0 z-[100] flex flex-col bg-paper text-ink"
     >
-      <div className="flex items-center justify-between px-5 py-4 text-cream sm:px-8">
-        <span className="text-xs uppercase tracking-[0.14em] text-cream/70">
-          {index + 1} / {photos.length}
+      <div className="flex items-baseline justify-between pt-4 pb-3 sm:pt-5">
+        <span className="label text-muted">
+          {String(index + 1).padStart(2, "0")} / {String(photos.length).padStart(2, "0")}
         </span>
-        <button
-          type="button"
-          aria-label="Close"
-          onClick={(e) => {
-            e.stopPropagation();
-            onClose();
-          }}
-          className="text-2xl leading-none text-cream/90 hover:text-cream"
-        >
-          &times;
+        <button type="button" onClick={onClose} className="label hover:underline" autoFocus>
+          Close
         </button>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center px-3 pb-4 sm:px-10">
+      <div className="relative min-h-0 flex-1">
+        <Image
+          key={photo.src}
+          src={photo.src}
+          alt={photo.alt}
+          fill
+          sizes="100vw"
+          className="object-contain"
+          preload
+        />
         <button
           type="button"
           aria-label="Previous photo"
-          onClick={(e) => {
-            e.stopPropagation();
-            goPrev();
-          }}
-          className="absolute left-1 top-1/2 z-10 -translate-y-1/2 px-2 py-4 text-3xl text-cream/70 hover:text-cream sm:left-3"
-        >
-          &#8249;
-        </button>
-
-        <div
-          className="relative h-full w-full max-w-4xl"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Image
-            key={photo.src}
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
-            sizes="100vw"
-            className="mx-auto h-full max-h-[80vh] w-auto object-contain"
-            priority
-          />
-        </div>
-
+          onClick={prev}
+          className="absolute inset-y-0 left-0 w-1/2 cursor-w-resize"
+        />
         <button
           type="button"
           aria-label="Next photo"
-          onClick={(e) => {
-            e.stopPropagation();
-            goNext();
-          }}
-          className="absolute right-1 top-1/2 z-10 -translate-y-1/2 px-2 py-4 text-3xl text-cream/70 hover:text-cream sm:right-3"
-        >
-          &#8250;
-        </button>
+          onClick={next}
+          className="absolute inset-y-0 right-0 w-1/2 cursor-e-resize"
+        />
+      </div>
+
+      <div className="label flex items-baseline justify-between gap-6 pt-3 pb-4">
+        <span>{photo.caption ?? ""}</span>
+        <span className="hidden text-muted sm:inline">← → to browse · Esc to close</span>
       </div>
     </div>
   );
