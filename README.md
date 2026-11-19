@@ -1,9 +1,10 @@
 # Stropp Photography
 
-An art-directed portfolio: the Work page is a sequenced edit, like a photo
-book, with series of numbered plates set at deliberate sizes and positions.
-Index is a contact sheet of everything; Info is the bio and contact details.
-Built with Next.js (App Router) and Tailwind CSS v4.
+A photography portfolio. The home page (`/`) has the name, the opening
+photograph and a contents list. **Work** (`/work`) is the full edit laid out
+as a photo book you page through (click either half, use the arrow keys or
+swipe); `/work?story=<slug>` opens it at a story. **Info** has contact
+details. Built with Next.js (App Router) and Tailwind CSS v4.
 
 ## Running it locally
 
@@ -26,10 +27,9 @@ Open http://localhost:3000.
    Files land in `public/photos/<series-slug>/`. Add `--rotate=90` (or 180 or
    270) for film scans that come in sideways.
 
-2. They show up on the **Index** page right away.
-
-3. To put a photo into the **Work** sequence, add it to `lib/curation.ts`.
+2. To put a photo into the **Work** sequence, add it to `lib/curation.ts`.
    That file is the whole edit: the series, their order, titles and notes,
+   each story's full-bleed `opener`,
    and for each row its layout (`full`, `single`, `pair`, `grid`), placement
    and caption. Each photo needs an `alt` description too.
 

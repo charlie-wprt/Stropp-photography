@@ -1,21 +1,14 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Instrument_Serif } from "next/font/google";
+import { IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/site-config";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-instrument-serif",
-  display: "swap",
-});
-
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
+  style: ["normal", "italic"],
   variable: "--font-plex-mono",
   display: "swap",
 });
@@ -37,7 +30,7 @@ export default function RootLayout({
     <html lang="en">
       <body
         id="top"
-        className={`${serif.variable} ${mono.variable} flex min-h-svh flex-col`}
+        className={`${mono.variable} flex min-h-svh flex-col`}
       >
         <SiteHeader />
         <main className="flex-1">{children}</main>

@@ -18,7 +18,8 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-rule: var(--rule);
-  --font-serif: var(--font-instrument-serif);
+  /* One typeface everywhere: the typewriter-style mono from the logo. */
+  --font-sans: var(--font-plex-mono);
   --font-mono: var(--font-plex-mono);
 }
 
@@ -29,7 +30,7 @@ html {
 body {
   background: var(--paper);
   color: var(--ink);
-  font-family: var(--font-serif);
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -39,13 +40,27 @@ body {
   color: var(--paper);
 }
 
-/* Small mono label used for nav, captions, indices and meta lines. */
+/* Small all-caps label (the logo style): nav, captions, indices, meta. */
 .label {
-  font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+
+/* Large all-caps headings in the same mono. */
+.display {
+  font-size: clamp(30px, 5.4vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+
+/* Running text: same mono, sentence case so it stays readable. */
+.lede {
+  font-size: clamp(15px, 1.25vw, 19px);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
 }
 
 .gutter {
@@ -66,8 +81,80 @@ body {
   border-color: var(--rule);
 }
 
+/* Photo book */
+.book-paper {
+  background: #f8f6f1;
+}
+.book-sheet[data-active="true"] {
+  animation: book-turn 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.book-sheet[data-active="true"][data-dir="-1"] {
+  animation-name: book-turn-back;
+}
+/* 3D page turn (components/Book.tsx PageTurn). */
+.book-leaf {
+  animation: leaf-forward 900ms var(--ease-in-out) both;
+  will-change: transform;
+}
+.book-leaf[data-dir="-1"] {
+  animation-name: leaf-back;
+}
+@keyframes leaf-forward {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes leaf-back {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(180deg); }
+}
+/* The page darkens as it lifts away from the light, then brightens as it
+   lands; a soft fold shadow runs along the spine edge. */
+.book-leaf-shade {
+  pointer-events: none;
+  animation: leaf-shade 900ms var(--ease-in-out) both;
+}
+.book-leaf-shade[data-face="front"] {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.18), transparent 35%);
+}
+.book-leaf[data-dir="-1"] .book-leaf-shade[data-face="front"],
+.book-leaf:not([data-dir="-1"]) .book-leaf-shade[data-face="back"] {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.18), transparent 35%);
+}
+@keyframes leaf-shade {
+  0% { opacity: 0; }
+  50% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes book-turn {
+  from {
+    opacity: 0;
+    transform: translateX(1.5%);
+  }
+}
+@keyframes book-turn-back {
+  from {
+    opacity: 0;
+    transform: translateX(-1.5%);
+  }
+}
+
+/* Motion (used by the book). */
+:root {
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .book-sheet[data-active="true"] {
+    animation: none;
+  }
+  .book-leaf {
+    transition: none !important;
+  }
   html {
     scroll-behavior: auto;
   }
 }
+
+

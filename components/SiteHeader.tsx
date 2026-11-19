@@ -18,8 +18,7 @@ export default function SiteHeader() {
       </Link>
       <nav className="pointer-events-auto flex gap-5 sm:gap-8">
         {siteConfig.navLinks.map((link) => {
-          const active =
-            link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+          const active = pathname.startsWith(link.href);
           return (
             <Link
               key={link.href}

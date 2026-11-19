@@ -15,7 +15,6 @@ export type Photo = {
 };
 
 const PHOTO_ROOT = path.join(process.cwd(), "public", "photos");
-const IMAGE_RE = /\.(jpe?g|png|webp|avif)$/i;
 
 // Dimension reads are cached per file (path + mtime + size) so sharp only
 // decodes headers for photos that are new or changed since the last render.
@@ -73,6 +72,8 @@ export type ResolvedSeries = {
   /** First and last plate numbers in this series. */
   start: number;
   end: number;
+  /** Full-bleed opening photo; it is the series' first plate. */
+  opener: Photo;
   rows: ResolvedRow[];
 };
 
@@ -127,6 +128,7 @@ export async function getCuratedWork() {
   let next = 2;
   const numbering = series.map((s) => {
     const seriesStart = next;
+    next += 1; // the opener
     const rowStarts = s.rows.map((r) => {
       const start = next;
       next += plateCount(r);
@@ -149,6 +151,7 @@ export async function getCuratedWork() {
         title: s.title,
         meta: s.meta,
         note: s.note,
+        opener: await toPhoto(s.opener, s.slug),
         start: seriesStart,
         end: seriesEnd,
         rows: rows as ResolvedRow[],
@@ -156,62 +159,4 @@ export async function getCuratedWork() {
     })
   );
   return { opening: openingPhoto, series: resolved };
-}
-
-/**
- * Every photo in public/photos, grouped by folder, curated ones first in
- * sequence order. Uncurated drop-ins still appear here, so the Index doubles
- * as a holding area for photos not yet placed in the Work sequence.
- */
-export async function getArchive() {
-  const curated = new Map<string, PlateRef>();
-  for (const s of series) {
-    for (const row of s.rows) {
-      const plates =
-        row.kind === "pair" || row.kind === "grid" ? row.plates : [row.plate];
-      for (const p of plates) curated.set(p.file, p);
-    }
-  }
-  if (!curated.has(opening.file)) curated.set(opening.file, opening);
-
-  let folders: string[] = [];
-  try {
-    const entries = await fs.readdir(PHOTO_ROOT, { withFileTypes: true });
-    folders = entries.filter((e) => e.isDirectory()).map((e) => e.name);
-  } catch {
-    return [];
-  }
-
-  const order = series.map((s) => s.slug);
-  folders.sort((a, b) => {
-    const ia = order.indexOf(a);
-    const ib = order.indexOf(b);
-    return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib) || a.localeCompare(b);
-  });
-
-  const curatedOrder = [...curated.keys()];
-
-  return Promise.all(
-    folders.map(async (folder) => {
-      const names = (await fs.readdir(path.join(PHOTO_ROOT, folder))).filter(
-        (n) => IMAGE_RE.test(n)
-      );
-      const files = names.map((n) => `${folder}/${n}`);
-      files.sort((a, b) => {
-        const ia = curatedOrder.indexOf(a);
-        const ib = curatedOrder.indexOf(b);
-        return (ia === -1 ? 1e6 : ia) - (ib === -1 ? 1e6 : ib) || a.localeCompare(b);
-      });
-      const title = series.find((s) => s.slug === folder)?.title ?? folder;
-      const photos = await Promise.all(
-        files.map((file) =>
-          toPhoto(
-            curated.get(file) ?? { file, alt: `${title} photograph` },
-            folder
-          )
-        )
-      );
-      return { slug: folder, title, photos };
-    })
-  );
 }

@@ -1,10 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  // Old URLs from the previous version of the site.
+  // Old URLs from earlier versions of the site.
   async redirects() {
     return [
-      { source: "/work", destination: "/", permanent: true },
+      { source: "/book", destination: "/work", permanent: false },
+      { source: "/archive", destination: "/work", permanent: false },
       { source: "/about", destination: "/info", permanent: true },
       { source: "/contact", destination: "/info", permanent: true },
     ];

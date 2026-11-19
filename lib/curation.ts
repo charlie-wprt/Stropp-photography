@@ -39,26 +39,39 @@ export type Row =
 export type Series = {
   slug: string;
   title: string;
-  /** Short mono line under the title: place, date, format. */
+  /** Short line under the title, e.g. the kinds of work in the series. */
   meta: string;
   /** Optional one- or two-sentence note set in the serif. */
   note?: string;
+  /**
+   * Photo folders (under public/photos) that belong to this series on the
+   * Index page, including photos not yet placed below. Defaults to [slug].
+   */
+  folders?: string[];
+  /** Full-bleed photo the story opens on, with the headline set over it. */
+  opener: PlateRef;
   rows: Row[];
 };
 
 /** The single image that opens the site. */
 export const opening: PlateRef = {
   file: "race-night/mo8a6870.jpg",
-  caption: "Race night, Hudson River",
+  caption: "Evening, Hudson River",
   alt: "A sailboat backlit by the evening sun on the Hudson River, its anchor-logo mainsail glowing",
 };
 
 export const series: Series[] = [
   {
-    slug: "race-night",
-    title: "Race Night",
-    meta: "Hoboken Sailing Club · Hudson River · June 2026",
-    note: "Evening racing off the Hoboken waterfront, from the dock to the last leg at sundown.",
+    slug: "water",
+    title: "On the Water",
+    meta: "Sailing · Racing · Learning the ropes",
+    note: "Boats, crews and the light on the river, from the dock to the last leg at sundown.",
+    folders: ["race-night", "summer-sailing"],
+    opener: {
+      file: "race-night/mo8a6307.jpg",
+      caption: "Upwind",
+      alt: "Crew in life vests hike out on a white Hoboken Sailing Club boat as it heels upwind",
+    },
     rows: [
       {
         kind: "pair",
@@ -75,15 +88,6 @@ export const series: Series[] = [
             alt: "Two sailors in sun shirts and caps work on a sail at the marina with the Manhattan skyline behind",
           },
         ],
-      },
-      {
-        kind: "single",
-        at: "wide",
-        plate: {
-          file: "race-night/mo8a6307.jpg",
-          caption: "Upwind",
-          alt: "Crew in life vests hike out on a white Hoboken Sailing Club boat as it heels upwind",
-        },
       },
       {
         kind: "single",
@@ -121,22 +125,56 @@ export const series: Series[] = [
           },
         ],
       },
+      {
+        kind: "single",
+        at: "right",
+        size: "m",
+        plate: {
+          file: "race-night/mo8a6519.jpg",
+          caption: "Calling the turn",
+          alt: "A sailor in sunglasses points from the stern of a Hoboken Sailing Club boat, a crane and city towers behind",
+        },
+      },
+      {
+        kind: "single",
+        at: "left",
+        size: "l",
+        plate: {
+          file: "summer-sailing/mo8a9236.jpg",
+          caption: "First launch",
+          alt: "A child wades beside a small dinghy with a bright yellow-green sail",
+        },
+      },
+      {
+        kind: "pair",
+        variant: "even",
+        plates: [
+          {
+            file: "summer-sailing/mo8a9257.jpg",
+            caption: "Two aboard",
+            alt: "Two kids in teal life vests sit in a white dinghy with an instructor",
+          },
+          {
+            file: "summer-sailing/mo8a9454.jpg",
+            caption: "Instructor",
+            alt: "A smiling instructor in a life vest beside a white sail",
+          },
+        ],
+      },
     ],
   },
   {
-    slug: "senior-night",
-    title: "Senior Night",
-    meta: "Hoboken High School Football · Fall 2026",
+    slug: "sport",
+    title: "Sport",
+    meta: "Game day · Sidelines · Athletes",
+    note: "The warmups, the big moments and the quiet ones on the bench.",
+    folders: ["senior-night", "volleyball"],
+    opener: {
+      file: "senior-night/mo8a0627.jpg",
+      caption: "Red Wings, before kickoff",
+      alt: "The Hoboken Red Wings football team crowds together in red jerseys in front of the Red Wings wall",
+    },
     rows: [
-      {
-        kind: "single",
-        at: "wide",
-        plate: {
-          file: "senior-night/mo8a0627.jpg",
-          caption: "Red Wings, before kickoff",
-          alt: "The Hoboken Red Wings football team crowds together in red jerseys in front of the Red Wings wall",
-        },
-      },
       {
         kind: "pair",
         variant: "lead",
@@ -189,46 +227,51 @@ export const series: Series[] = [
           alt: "A football player kneels alone beside a goal post padding",
         },
       },
-    ],
-  },
-  {
-    slug: "summer-sailing",
-    title: "Summer Sailing",
-    meta: "Sailing school · Summer 2026",
-    rows: [
-      {
-        kind: "single",
-        at: "left",
-        size: "l",
-        plate: {
-          file: "summer-sailing/mo8a9236.jpg",
-          caption: "First launch",
-          alt: "A child wades beside a small dinghy with a bright yellow-green sail",
-        },
-      },
       {
         kind: "pair",
         variant: "even",
         plates: [
           {
-            file: "summer-sailing/mo8a9257.jpg",
-            caption: "Two aboard",
-            alt: "Two kids in teal life vests sit in a white dinghy with an instructor",
+            file: "volleyball/mo8a5988.jpg",
+            caption: "Between points",
+            alt: "Close profile of a curly-haired volleyball player in a Hoboken jersey",
           },
           {
-            file: "summer-sailing/mo8a9454.jpg",
-            caption: "Instructor",
-            alt: "A smiling instructor in a life vest beside a white sail",
+            file: "volleyball/mo8a6148.jpg",
+            caption: "Bench",
+            alt: "Seen from behind, a player in a Redwings number 3 jersey sits on the bench",
+          },
+        ],
+      },
+      {
+        kind: "pair",
+        variant: "stagger",
+        plates: [
+          {
+            file: "volleyball/mo8a6023.jpg",
+            caption: "At the net",
+            alt: "Number 3 leaps to spike as a defender rises to block",
+          },
+          {
+            file: "volleyball/mo8a6087.jpg",
+            caption: "Timeout",
+            alt: "Black-and-white photo of two volleyball players standing on the court",
           },
         ],
       },
     ],
   },
   {
-    slug: "class-of-2026",
-    title: "Class of 2026",
-    meta: "Hoboken High School Commencement · June 2026",
-    note: "Robing up in the halls, the long walk down the red carpet, and the hour after.",
+    slug: "occasions",
+    title: "Occasions",
+    meta: "Ceremonies · Celebrations · Family",
+    note: "Getting ready, the moment itself, and the hour after.",
+    folders: ["class-of-2026"],
+    opener: {
+      file: "class-of-2026/mo8a8520.jpg",
+      caption: "Caps",
+      alt: "Graduates in red and white gowns throw their caps into the air",
+    },
     rows: [
       {
         kind: "pair",
@@ -267,7 +310,7 @@ export const series: Series[] = [
       },
       {
         kind: "grid",
-        caption: "Diploma portraits — twelve of the class, one at a time, same spot on the field",
+        caption: "Twelve portraits, one at a time, same spot on the field",
         plates: [
           { file: "class-of-2026/mo8a7806.jpg", alt: "Graduate in red gown holding a diploma" },
           { file: "class-of-2026/mo8a7812.jpg", alt: "Graduate in white gown holding a diploma" },
@@ -282,14 +325,6 @@ export const series: Series[] = [
           { file: "class-of-2026/mo8a8381.jpg", alt: "Graduate in red gown holding an open diploma" },
           { file: "class-of-2026/mo8a8442.jpg", alt: "Graduate in white gown holding a diploma" },
         ],
-      },
-      {
-        kind: "full",
-        plate: {
-          file: "class-of-2026/mo8a8520.jpg",
-          caption: "Caps",
-          alt: "Graduates in red and white gowns throw their caps into the air",
-        },
       },
       {
         kind: "pair",
@@ -320,49 +355,16 @@ export const series: Series[] = [
     ],
   },
   {
-    slug: "volleyball",
-    title: "Number 3",
-    meta: "Hoboken High School Volleyball · 2026",
-    rows: [
-      {
-        kind: "pair",
-        variant: "even",
-        plates: [
-          {
-            file: "volleyball/mo8a5988.jpg",
-            caption: "Between points",
-            alt: "Close profile of a curly-haired volleyball player in a Hoboken jersey",
-          },
-          {
-            file: "volleyball/mo8a6148.jpg",
-            caption: "Bench",
-            alt: "Seen from behind, a player in a Redwings number 3 jersey sits on the bench",
-          },
-        ],
-      },
-      {
-        kind: "pair",
-        variant: "stagger",
-        plates: [
-          {
-            file: "volleyball/mo8a6023.jpg",
-            caption: "At the net",
-            alt: "Number 3 leaps to spike as a defender rises to block",
-          },
-          {
-            file: "volleyball/mo8a6087.jpg",
-            caption: "Timeout",
-            alt: "Black-and-white photo of two volleyball players standing on the court",
-          },
-        ],
-      },
-    ],
-  },
-  {
     slug: "film",
     title: "On Film",
-    meta: "35mm · Hoboken, New York and elsewhere · 2025–2026",
-    note: "The slower half of the practice — a roll in the pocket between assignments.",
+    meta: "Streets · Places · The everyday",
+    note: "The slower half of the practice — a roll in the pocket, wherever I am.",
+    folders: ["film"],
+    opener: {
+      file: "film/img-6555.jpg",
+      caption: "Rail",
+      alt: "A snowboarder slides a long rail in a snowy terrain park ringed by pines",
+    },
     rows: [
       {
         kind: "single",
@@ -398,15 +400,6 @@ export const series: Series[] = [
           file: "film/img-6611.jpg",
           caption: "Light through the arch",
           alt: "A shaft of light falls across pavement through a dark archway",
-        },
-      },
-      {
-        kind: "single",
-        at: "wide",
-        plate: {
-          file: "film/img-6555.jpg",
-          caption: "Rail",
-          alt: "A snowboarder slides a long rail in a snowy terrain park ringed by pines",
         },
       },
       {
