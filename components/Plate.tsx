@@ -43,7 +43,7 @@ export default function Plate({
         type="button"
         onClick={() => open(photo.file)}
         className="block w-full cursor-zoom-in bg-[#e4e1da]"
-        aria-label={`View larger: ${photo.caption ?? photo.alt}`}
+        aria-label={`View larger: ${photo.alt}`}
       >
         <Image
           src={photo.src}

@@ -18,8 +18,11 @@ export default async function WorkPage() {
   const work = await getCuratedWork();
   const spreads = buildBook(work, siteConfig.businessName);
   return (
-    <Suspense fallback={<Book spreads={spreads} />}>
-      <BookAtStory spreads={spreads} />
-    </Suspense>
+    <>
+      <h1 className="sr-only">Work</h1>
+      <Suspense fallback={<Book spreads={spreads} />}>
+        <BookAtStory spreads={spreads} />
+      </Suspense>
+    </>
   );
 }

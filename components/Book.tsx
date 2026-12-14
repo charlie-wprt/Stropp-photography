@@ -12,6 +12,7 @@ import {
 import type { ContentsEntry, PageContent, Spread } from "@/lib/book";
 import type { Photo } from "@/lib/photos.server";
 import { siteConfig } from "@/lib/site-config";
+import ExternalLink from "@/components/ExternalLink";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -129,6 +130,11 @@ export default function Book({
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Leave Space, Enter, Home and End to a focused button, link or field.
+      const t = e.target as HTMLElement | null;
+      const onControl = !!t?.closest("a, button, input, select, textarea, [contenteditable]");
+      if (onControl && (e.key === " " || e.key === "Home" || e.key === "End")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
         next();
@@ -158,6 +164,8 @@ export default function Book({
   return (
     <div className="flex min-h-svh flex-col items-center justify-center gap-5 bg-[#e7e4dd] px-[var(--gutter)] pt-16 pb-6">
       <div
+        role="region"
+        aria-label="Photo book. Use Previous and Next below, or the arrow keys, to turn pages."
         className="relative select-none"
         style={sheetSize(current, wide)}
         onClick={(e) => {
@@ -216,24 +224,24 @@ export default function Book({
           type="button"
           onClick={prev}
           disabled={index === 0}
-          className="hover:underline disabled:opacity-30 disabled:hover:no-underline"
+          className="-my-1.5 py-1.5 hover:underline disabled:opacity-30 disabled:hover:no-underline"
         >
-          ← Previous
+          <span aria-hidden="true">← </span>Previous
         </button>
         <span className="text-muted tabular-nums" aria-live="polite">
           {status}
         </span>
         <span className="flex gap-5">
-          <button type="button" onClick={() => openSpread(1)} className="hidden hover:underline sm:inline">
+          <button type="button" onClick={() => openSpread(1)} className="-my-1.5 hidden py-1.5 hover:underline sm:inline">
             Contents
           </button>
           <button
             type="button"
             onClick={next}
             disabled={index === sheets.length - 1}
-            className="hover:underline disabled:opacity-30 disabled:hover:no-underline"
+            className="-my-1.5 py-1.5 hover:underline disabled:opacity-30 disabled:hover:no-underline"
           >
-            Next →
+            Next<span aria-hidden="true"> →</span>
           </button>
         </span>
       </nav>
@@ -441,13 +449,13 @@ function Gutter() {
 
 /* Labels inside the book scale with the page, like print would. */
 const folioStyle: React.CSSProperties = {
-  fontSize: "clamp(8px, 1.15cqw, 13px)",
+  fontSize: "clamp(10px, 1.15cqw, 13px)",
   letterSpacing: "0.06em",
   textTransform: "uppercase",
   lineHeight: 1.4,
 };
 const pageLabel: React.CSSProperties = {
-  fontSize: "clamp(8px, 2.3cqw, 13px)",
+  fontSize: "clamp(10px, 2.3cqw, 13px)",
   letterSpacing: "0.06em",
   textTransform: "uppercase",
   lineHeight: 1.4,
@@ -462,19 +470,19 @@ function Cover({ photo, preload }: { photo: Photo; preload: boolean }) {
         <p style={pageLabel} className="text-muted">
           Selected photographs
         </p>
-        <h1
+        <p
           className="mt-[0.5em] uppercase"
           style={{ fontSize: "clamp(20px, 8.2cqw, 64px)", lineHeight: 0.98, letterSpacing: "-0.04em" }}
         >
           {siteConfig.businessName}
-        </h1>
+        </p>
       </div>
       <div className="absolute inset-x-[10%] top-[34%] bottom-[12%]">
         <Image src={photo.src} alt={photo.alt} fill sizes="45vw" preload={preload} className="object-cover" />
       </div>
       <p style={pageLabel} className="absolute inset-x-[10%] bottom-[5%] flex justify-between text-muted">
         <span>Digital &amp; film</span>
-        <span>Open →</span>
+        <span aria-hidden="true">Open →</span>
       </p>
     </div>
   );
@@ -636,7 +644,7 @@ function PageBody({
             {content.note && (
               <p
                 className="mt-[1.4em] max-w-[34ch]"
-                style={{ fontSize: "clamp(10px, 2.9cqw, 18px)", lineHeight: 1.5, letterSpacing: "-0.01em" }}
+                style={{ fontSize: "clamp(12px, 2.9cqw, 18px)", lineHeight: 1.5, letterSpacing: "-0.01em" }}
               >
                 {content.note}
               </p>
@@ -675,17 +683,18 @@ function PageBody({
             </a>
           </p>
           <p>
-            <a
+            <ExternalLink
               href={siteConfig.instagramUrl}
-              target="_blank"
-              rel="noreferrer"
               onClick={(e) => e.stopPropagation()}
               className="underline underline-offset-4"
             >
               Instagram {siteConfig.instagramHandle}
-            </a>
+            </ExternalLink>
           </p>
           <p className="text-muted">Photographed on digital and film.</p>
+          <p className="text-muted">
+            © {siteConfig.ownerName}. All rights reserved.
+          </p>
         </div>
       );
   }

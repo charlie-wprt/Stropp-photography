@@ -13,10 +13,10 @@ export default function SiteHeader() {
 
   return (
     <header className="gutter pointer-events-none fixed inset-x-0 top-0 z-50 flex items-baseline justify-between pt-4 pb-3 text-white mix-blend-difference sm:pt-5">
-      <Link href="/" className="label pointer-events-auto">
+      <Link href="/" className="label pointer-events-auto -my-1.5 inline-block py-1.5">
         {siteConfig.businessName}
       </Link>
-      <nav className="pointer-events-auto flex gap-5 sm:gap-8">
+      <nav aria-label="Main" className="pointer-events-auto flex gap-5 sm:gap-8">
         {siteConfig.navLinks.map((link) => {
           const active = pathname.startsWith(link.href);
           return (
@@ -24,7 +24,7 @@ export default function SiteHeader() {
               key={link.href}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className={`label underline-offset-4 ${
+              className={`label -my-1.5 inline-block py-1.5 underline-offset-4 ${
                 active ? "underline" : "hover:underline"
               }`}
             >

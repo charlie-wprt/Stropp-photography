@@ -7,7 +7,9 @@
 :root {
   --paper: #f2f0eb;
   --ink: #151513;
-  --muted: #7d7a72;
+  /* Darkened from #7d7a72 so small grey labels pass WCAG AA (4.5:1) on
+     paper, book paper and the book's backdrop. */
+  --muted: #64615a;
   --rule: rgba(21, 21, 19, 0.14);
   --gutter: clamp(16px, 3.2vw, 48px);
   --row-gap: clamp(72px, 13vw, 200px);
@@ -33,6 +35,27 @@ body {
   font-family: var(--font-plex-mono), ui-monospace, monospace;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* A clear keyboard focus ring everywhere (WCAG 2.4.7). */
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* "Skip to content": hidden until a keyboard user tabs to it. */
+.skip-link {
+  position: fixed;
+  left: var(--gutter);
+  top: 8px;
+  z-index: 200;
+  padding: 8px 12px;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
 }
 
 ::selection {
@@ -149,8 +172,9 @@ body {
   .book-sheet[data-active="true"] {
     animation: none;
   }
-  .book-leaf {
-    transition: none !important;
+  .book-leaf,
+  .book-leaf-shade {
+    animation: none !important;
   }
   html {
     scroll-behavior: auto;

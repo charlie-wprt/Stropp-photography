@@ -32,8 +32,13 @@ export default function RootLayout({
         id="top"
         className={`${mono.variable} flex min-h-svh flex-col`}
       >
+        <a href="#content" className="skip-link label">
+          Skip to content
+        </a>
         <SiteHeader />
-        <main className="flex-1">{children}</main>
+        <main id="content" tabIndex={-1} className="flex-1 focus:outline-none">
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>

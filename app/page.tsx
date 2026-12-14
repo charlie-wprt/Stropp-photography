@@ -35,6 +35,7 @@ export default async function HomePage() {
               <span className="label text-muted">{c.numeral}</span>
               <span className="label leading-none group-hover:underline">{c.title}</span>
               <span className="label text-muted tabular-nums">
+                <span className="sr-only">Photographs </span>
                 {pad(c.start)}–{pad(c.end)}
               </span>
             </Link>
@@ -42,7 +43,7 @@ export default async function HomePage() {
         ))}
       </ol>
       <Link href="/work" className="label mt-6 inline-block border-b border-ink pb-0.5">
-        Open the book →
+        Open the book <span aria-hidden="true">→</span>
       </Link>
     </>
   );

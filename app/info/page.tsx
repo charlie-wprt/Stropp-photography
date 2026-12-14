@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/site-config";
+import ExternalLink from "@/components/ExternalLink";
 
 export const metadata: Metadata = { title: "Info" };
 
@@ -18,14 +19,9 @@ export default function InfoPage() {
         </p>
         <p>
           Instagram:{" "}
-          <a
-            href={siteConfig.instagramUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-4"
-          >
+          <ExternalLink href={siteConfig.instagramUrl} className="underline underline-offset-4">
             {siteConfig.instagramHandle}
-          </a>
+          </ExternalLink>
         </p>
       </div>
     </div>

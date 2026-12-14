@@ -35,9 +35,18 @@ Open http://localhost:3000.
 
 ## Editing site text
 
-Name, tagline, bio, contact email, Instagram and "available for" live in
+Name, tagline, copyright holder, contact email and Instagram live in
 `lib/site-config.ts`. Series titles, notes and captions live in
-`lib/curation.ts`.
+`lib/curation.ts`. The Terms & privacy page is `app/legal/page.tsx` and the
+accessibility statement is `app/accessibility/page.tsx`; bump
+`policiesUpdated` in `lib/site-config.ts` when you change either.
+
+## Accessibility checklist for new photos
+
+- Every photo needs an `alt` that describes what's in it (not the caption).
+- Keep grey text on `text-muted` (it's tuned to pass WCAG AA contrast).
+- Get a signed model release for anyone identifiable, and a parent's
+  signature for anyone under 18, before posting.
 
 ## Deploying
 
