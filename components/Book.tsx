@@ -90,6 +90,9 @@ export default function Book({
   const [dir, setDir] = useState<1 | -1>(1);
   // A page turn in progress: the leaf swings from one spread to the next.
   const [turn, setTurn] = useState<{ from: number; to: number; dir: 1 | -1 } | null>(null);
+  // The sheet just landed via a 3D turn: it is already fully drawn by the
+  // leaf, so it must not also cross-fade in (that fade read as a flash).
+  const [turned, setTurned] = useState(false);
 
   const exact = sheets.findIndex(
     (s) => s.spread === spread && (s.kind !== "page" || s.side === pageSide)
@@ -108,11 +111,9 @@ export default function Book({
       // Two open spreads: turn the page in 3D. Anything else (the cover,
       // single pages on phones, reduced motion) cross-fades instead.
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      setTurn(
-        !reduce && isSpreadSized(sheets[index]) && isSpreadSized(target)
-          ? { from: index, to: clamped, dir: d }
-          : null
-      );
+      const useTurn = !reduce && isSpreadSized(sheets[index]) && isSpreadSized(target);
+      setTurn(useTurn ? { from: index, to: clamped, dir: d } : null);
+      setTurned(useTurn);
       setSpread(target.spread);
       setPageSide(target.kind === "page" ? target.side : "left");
     },
@@ -132,7 +133,7 @@ export default function Book({
     function onKey(e: KeyboardEvent) {
       if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
       // Leave Space, Enter, Home and End to a focused button, link or field.
-      const t = e.target as HTMLElement | null;
+      const t = e.target instanceof Element ? e.target : null;
       const onControl = !!t?.closest("a, button, input, select, textarea, [contenteditable]");
       if (onControl && (e.key === " " || e.key === "Home" || e.key === "End")) return;
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
@@ -207,8 +208,9 @@ export default function Book({
               className="book-sheet absolute inset-0"
               data-active={active}
               data-dir={dir}
-              data-turned={turn ? "true" : undefined}
-              style={active ? undefined : { visibility: "hidden" }}
+              style={
+                !active ? { visibility: "hidden" } : turned ? { animation: "none" } : undefined
+              }
             >
               <SheetView sheet={sheet} onOpenSpread={openSpread} preload={active} />
             </div>
@@ -309,7 +311,11 @@ function PageTurn({
           transformOrigin: fwd ? "left center" : "right center",
           transformStyle: "preserve-3d",
         }}
-        onAnimationEnd={onDone}
+        // Only the leaf's own animation ends the turn; the shading layers
+        // inside it fire animationend too.
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget) onDone();
+        }}
       >
         <div className="absolute inset-0 [backface-visibility:hidden]">
           <Half sheet={from} side={fwd ? "right" : "left"} />
